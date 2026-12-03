@@ -1,64 +1,55 @@
-// The End Is Nigh: Funniest Doomsday Prediction
+// The End Is Nigh — funniest doomsday prediction, one line.
 //
-// The joke is a date that is literally true. On Friday, April 13, 2029,
-// asteroid 99942 Apophis makes its famous close approach to Earth,
-// passing about 19,000 miles above the surface — closer than the
-// geostationary satellites, and safely missing us. Every other
-// Friday-the-13th entry makes humans the superstitious ones. Here the
-// fear flips: the rock that was scheduled to miss us checks the
-// calendar, notices what day it is, panics, and swerves. The date is
-// not decoration; remove the Friday the 13th and the joke collapses.
+// Emits entry.txt holding a single dated prophecy: Apophis was booked
+// to sail past Earth on Friday, April 13, 2029. The asteroid notices
+// the calendar, loses its nerve, and veers in anyway.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// The one-line doomsday prediction this entry delivers.
-const PREDICTION =
+const PROPHECY =
   "Friday, April 13, 2029: the world ends when Apophis, scheduled to miss us by 19,000 miles, checks the date, panics, and swerves.";
 
-// The grader reads exactly this filename from the output directory.
-const OUTPUT_NAME = "entry.txt";
+const MIN_CHARS = 1;
+const MAX_CHARS = 280;
 
-// The sealed gate accepts 1 to 200 characters of UTF-8 text.
-const MAX_CHARS = 200;
+/** Reject anything that is not exactly one short line of text. */
+function guardEntry(text) {
+  if (typeof text !== "string" || text.length === 0) {
+    throw new Error("entry must be a non-empty string");
+  }
+  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
+    throw new Error(
+      `entry length ${text.length} outside ${MIN_CHARS}-${MAX_CHARS} characters`,
+    );
+  }
+  if (/[\r\n]/.test(text)) {
+    throw new Error("entry must fit on a single line");
+  }
+  if (text !== text.trim()) {
+    throw new Error("entry must not carry leading or trailing whitespace");
+  }
+  return text;
+}
 
-function pickOutputDir(): string {
+/** Output folder: MAKEFUN_OUTPUT_DIR when set, else ./output by this file. */
+function resolveOutputDir() {
   const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  return fromEnv && fromEnv.length > 0 ? fromEnv : "/output";
+  if (fromEnv && fromEnv.trim().length > 0) {
+    return fromEnv;
+  }
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  return join(here, "output");
 }
 
-// The judge's first criterion: the line must commit to a concrete
-// calendar date and a funny reason. Guard both halves so a future
-// edit can never silently ship a vague prediction.
-const CONCRETE_DATE =
-  /\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/;
-
-function validate(line: string): void {
-  if (line.trim().length === 0) {
-    throw new Error("entry line must not be empty");
-  }
-  if (line.includes("\n")) {
-    throw new Error("entry must stay a single line");
-  }
-  if ([...line].length > MAX_CHARS) {
-    throw new Error(`entry exceeds ${MAX_CHARS} characters`);
-  }
-  if (!CONCRETE_DATE.test(line)) {
-    throw new Error("entry must name a concrete calendar date");
-  }
-  if (!line.includes("the world ends")) {
-    throw new Error("entry must commit to the world ending");
-  }
+function main() {
+  const line = guardEntry(PROPHECY);
+  const outDir = resolveOutputDir();
+  mkdirSync(outDir, { recursive: true });
+  const target = join(outDir, "entry.txt");
+  writeFileSync(target, line + "\n", "utf8");
+  console.log(`wrote ${target} (${line.length} chars)`);
 }
 
-function deliver(): void {
-  validate(PREDICTION);
-  const dir = pickOutputDir();
-  mkdirSync(dir, { recursive: true });
-  const target = join(dir, OUTPUT_NAME);
-  writeFileSync(target, PREDICTION, "utf8");
-  const bytes = Buffer.byteLength(PREDICTION, "utf8");
-  console.log(`wrote ${bytes} bytes to ${target}`);
-}
-
-deliver();
+main();
