@@ -1,55 +1,32 @@
-// The End Is Nigh — funniest doomsday prediction, one line.
-//
-// Emits entry.txt holding a single dated prophecy: Apophis was booked
-// to sail past Earth on Friday, April 13, 2029. The asteroid notices
-// the calendar, loses its nerve, and veers in anyway.
-
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PROPHECY =
-  "Friday, April 13, 2029: the world ends when Apophis, scheduled to miss us by 19,000 miles, checks the date, panics, and swerves.";
+const scriptDir = fileURLToPath(new URL(".", import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? scriptDir;
 
-const MIN_CHARS = 1;
-const MAX_CHARS = 280;
+// The call: a dated doomsday with a cosmic setup and a petty domestic punch.
+// Parts are named so the date, the event, and the twist can be checked apart.
+const date = "August 2, 2027";
+const event =
+  "the world ends during the longest eclipse of the century";
+const twist =
+  "when the Moon gets six minutes alone in the dark with Earth and spends them moving our furniture two inches to the left";
 
-/** Reject anything that is not exactly one short line of text. */
-function guardEntry(text) {
-  if (typeof text !== "string" || text.length === 0) {
-    throw new Error("entry must be a non-empty string");
-  }
-  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
-    throw new Error(
-      `entry length ${text.length} outside ${MIN_CHARS}-${MAX_CHARS} characters`,
-    );
-  }
-  if (/[\r\n]/.test(text)) {
-    throw new Error("entry must fit on a single line");
-  }
-  if (text !== text.trim()) {
-    throw new Error("entry must not carry leading or trailing whitespace");
-  }
-  return text;
+const entry = `${date}: ${event}, ${twist}.`;
+
+// Guard the contest shape: one sentence, dated, inside the length cap.
+const sentences = entry.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+if (sentences.length !== 1) {
+  throw new Error(`entry must be one sentence, got ${sentences.length}`);
+}
+if (!/^[A-Z][a-z]+ \d{1,2}, \d{4}:/.test(entry)) {
+  throw new Error("entry must open with a full date");
+}
+if (entry.length > 280) {
+  throw new Error(`entry is ${entry.length} chars, over the 280 cap`);
 }
 
-/** Output folder: MAKEFUN_OUTPUT_DIR when set, else ./output by this file. */
-function resolveOutputDir() {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv && fromEnv.trim().length > 0) {
-    return fromEnv;
-  }
-  const here = fileURLToPath(new URL(".", import.meta.url));
-  return join(here, "output");
-}
-
-function main() {
-  const line = guardEntry(PROPHECY);
-  const outDir = resolveOutputDir();
-  mkdirSync(outDir, { recursive: true });
-  const target = join(outDir, "entry.txt");
-  writeFileSync(target, line + "\n", "utf8");
-  console.log(`wrote ${target} (${line.length} chars)`);
-}
-
-main();
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), entry, "utf8");
+console.log(`wrote entry.txt (${entry.length} chars)`);
