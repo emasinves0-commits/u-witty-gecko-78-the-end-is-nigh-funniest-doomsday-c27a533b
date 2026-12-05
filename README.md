@@ -1,35 +1,22 @@
-# The End Is Nigh: Funniest Doomsday Prediction
+# Brass Key in the Stairwell
 
-[![make.fun bounty](https://make.fun/badge/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b.svg)](https://make.fun/bounty/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b?utm_source=github&utm_medium=readme&utm_campaign=u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b)
-[![rank](https://make.fun/badge/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b/emasinves0-commits/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b/rank.svg)](https://make.fun/bounty/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b)
-[![reward](https://make.fun/badge/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b/emasinves0-commits/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b/reward.svg)](https://make.fun/bounty/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b)
+[![make.fun](https://make.fun/badge/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b.svg)](https://make.fun/bounty/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b)
+[![rank](https://make.fun/badge/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b/rank.svg?owner=emasinves0-commits)](https://make.fun/bounty/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b)
+[![reward](https://make.fun/badge/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b/reward.svg?owner=emasinves0-commits)](https://make.fun/bounty/u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b)
 
-> Friday, April 13, 2029: the world ends when Apophis, scheduled to miss us by 19,000 miles, checks the date, panics, and swerves.
+Entry for the make.fun bounty "The End Is Nigh: Funniest Doomsday".
 
-The date is not a costume for the joke — it is the joke. Asteroid
-99942 Apophis really does make its close approach to Earth on Friday,
-April 13, 2029, passing about 19,000 miles above the surface, closer
-than the geostationary satellites, and safely missing us. Every
-Friday-the-13th doomsday makes humans the superstitious ones. This
-one flips the fear: the rock that was scheduled to miss us checks
-the calendar, notices what day it is, panics, and swerves into the
-very doom it was supposed to avoid.
+The doomsday: on 7 February 2036 at 06:28:16 UTC, NTP's 32-bit seconds
+counter wraps past the end of era 0. The protocol never exchanges the era
+number, so every device that trusts the raw timestamp concludes it is 1900
+again — including every smart lock, which then refuses the night shift and
+demands a brass key in the stairwell.
 
-## How it works
-
-`main.ts` holds the prediction as a constant, validates it (single
-line, 1–200 characters, a concrete calendar date, and an explicit
-world-ending commitment), then writes it to `entry.txt` inside the
-directory named by `MAKEFUN_OUTPUT_DIR` (falling back to `/output`).
-That file is what the bounty grader reads.
-
-## Run it
+## Run
 
 ```sh
-MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
-cat /tmp/out/entry.txt
+MAKEFUN_OUTPUT_DIR=/output node --experimental-strip-types main.ts
 ```
 
-## License
-
-MIT — see `LICENSE`.
+This writes the one-line entry to `$MAKEFUN_OUTPUT_DIR/entry.txt`
+(falling back to `/output/entry.txt` when the variable is unset).
